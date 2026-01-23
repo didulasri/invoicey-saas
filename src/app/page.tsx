@@ -69,7 +69,7 @@ export default function Home() {
 
   const subtotal = invoiceData.items.reduce(
     (sum, item) => sum + (item.quantity * item.rate || 0),
-    0
+    0,
   );
   const discountAmount = (subtotal * invoiceData.discountPercentage) / 100;
   const subtotalAfterDiscount = subtotal - discountAmount;
@@ -100,7 +100,7 @@ export default function Home() {
           ...invoiceData,
           total: total.toFixed(2),
         }}
-      />
+      />,
     ).toBlob();
 
     const url = URL.createObjectURL(blob);
@@ -109,6 +109,15 @@ export default function Home() {
     a.download = `invoice-${invoiceData.invoiceNumber}.pdf`;
     a.click();
     URL.revokeObjectURL(url);
+
+    await fetch("/api/invoices/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ...invoiceData,
+        total,
+      }),
+    });
   };
   const searchParams = useSearchParams();
   const { isSignedIn } = useAuth();
@@ -417,7 +426,7 @@ export default function Home() {
                                 updateLineItem(
                                   index,
                                   "description",
-                                  e.target.value
+                                  e.target.value,
                                 )
                               }
                               className="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-gray-900 placeholder-gray-400 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-offset-0"
@@ -432,7 +441,7 @@ export default function Home() {
                                 updateLineItem(
                                   index,
                                   "quantity",
-                                  parseInt(e.target.value) || 1
+                                  parseInt(e.target.value) || 1,
                                 )
                               }
                               className="w-20 rounded-lg border border-gray-300 px-3 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-offset-0"
@@ -448,7 +457,7 @@ export default function Home() {
                                 updateLineItem(
                                   index,
                                   "rate",
-                                  parseFloat(e.target.value) || 0
+                                  parseFloat(e.target.value) || 0,
                                 )
                               }
                               className="w-24 rounded-lg border border-gray-300 px-3 py-3 text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-offset-0"

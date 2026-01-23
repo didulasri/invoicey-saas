@@ -1,0 +1,48 @@
+
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+
+}
+
+model User {
+  id        String   @id // Clerk userId
+  email     String
+  invoices  Invoice[]
+  createdAt DateTime @default(now())
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  userId        String
+  invoiceNumber String
+  companyName   String
+  clientName    String
+  clientEmail   String
+  invoiceDate   DateTime
+  dueDate       DateTime
+  currency      String
+  notes         String?
+  total         Float
+
+  items         InvoiceItem[]
+
+  createdAt     DateTime @default(now())
+
+  user          User @relation(fields: [userId], references: [id])
+}
+
+model InvoiceItem {
+  id          String  @id @default(uuid())
+  invoiceId  String
+  description String
+  quantity    Int
+  rate        Float
+
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+}
